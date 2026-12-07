@@ -1,5 +1,6 @@
 #pragma once
 #include "Analyzer.h"
+#include "Diagnoser.h"
 #include "Stats.h"
 #include <memory>
 #include <ostream>
@@ -11,6 +12,8 @@ struct ReportData
     const LevelCounter& levels;
     const HourlyCounter& hours;
     const TopMessages& top;
+    const Diagnosis& diag;
+    std::string from, to;  // time range to highlight in the full log
 };
 
 // Template Method: write() fixes the report order, subclasses fill the parts.

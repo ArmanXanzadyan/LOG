@@ -15,11 +15,13 @@ AnalysisResult Analyzer::run(std::istream& in)
         ++r.totalLines;
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
+        r.rawLines.push_back(line);
 
         auto entry = m_parser->parse(line, r.totalLines);
         if (!entry)
             continue;
         ++r.parsedLines;
+        r.allEntries.push_back(*entry);
         if (m_filter && !m_filter->accept(*entry))
             continue;
 

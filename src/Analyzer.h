@@ -8,7 +8,9 @@
 
 struct AnalysisResult
 {
-    std::vector<LogEntry> matches;
+    std::vector<LogEntry> matches;     // entries accepted by the filter
+    std::vector<LogEntry> allEntries;  // every parsed entry (for diagnosis)
+    std::vector<std::string> rawLines; // every input line, index = lineNumber - 1
     int totalLines = 0;
     int parsedLines = 0;
 };

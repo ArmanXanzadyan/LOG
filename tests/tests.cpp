@@ -1,5 +1,7 @@
 #include "Analyzer.h"
+#include "Diagnoser.h"
 #include "Reporter.h"
+#include "WebServer.h"
 #include <iostream>
 #include <sstream>
 
@@ -69,8 +71,55 @@ static void testAnalyzer()
     CHECK(top.top(1)[0].second == 2);
 
     std::ostringstream csv;
-    ReporterFactory::create("csv")->write({r, levels, hours, top}, csv);
+    Diagnosis diag = Diagnoser().run(r.allEntries);
+    ReporterFactory::create("csv")->write({r, levels, hours, top, diag, "", ""}, csv);
     CHECK(csv.str().rfind("line,timestamp,level,message\n", 0) == 0);
+
+    CHECK(r.rawLines.size() == 5);
+    CHECK(r.allEntries.size() == 4);
+    std::ostringstream html;
+    ReporterFactory::create("html")->write({r, levels, hours, top, diag, "2026-11-17 10:00:00", "2026-11-17 10:59:59"}, html);
+    CHECK(html.str().find("id=\"L3\"") != std::string::npos);        // every line is numbered
+    CHECK(html.str().find("href=\"#L2\"") != std::string::npos);     // results link to lines
+    CHECK(html.str().find("ln WARNING range") != std::string::npos);  // line 4 is inside the range
+}
+
+static void testDiagnoser()
+{
+    std::vector<LogEntry> v = {
+        {"2026-11-17 09:00:00", "WARNING", "Slow query: 1500 ms", 1},
+        {"2026-11-17 10:00:00", "ERROR", "Connection 17 lost", 2},
+        {"2026-11-17 10:05:00", "ERROR", "Connection 17 lost", 3},
+        {"2026-11-17 12:00:00", "ERROR", "Failed to write file x", 4},
+        {"2026-11-17 12:01:00", "INFO", "Connection 5 lost", 5},  // INFO is not a problem
+    };
+    Diagnosis d = Diagnoser().run(v);
+    CHECK(d.findings.size() == 3);
+    CHECK(d.findings[0].title == "Ցանցային կապի խնդիր");
+    CHECK(d.findings[0].lines == std::vector<int>({2, 3}));
+    CHECK(!d.findings.back().critical);
+    CHECK(d.warningsBeforeFirstError == std::vector<int>({1}));
+    CHECK(d.burstCount == 2);
+    CHECK(d.burstTo == "2026-11-17 10:05:00");
+    CHECK(Diagnoser().run({}).findings.empty());
+}
+
+static void testGui()
+{
+    CHECK(WebServer::urlDecode("a+b%3D%25") == "a b=%");
+    auto f = WebServer::parseForm("levels=ERROR%2CWARNING&grep=conn&log=x%0Ay");
+    CHECK(f["levels"] == "ERROR,WARNING");
+    CHECK(f["log"] == "x\ny");
+
+    Options opt;
+    opt.levels = "ERROR";
+    opt.grep = "connection";
+    std::istringstream in(kLog);
+    std::ostringstream out;
+    std::string warnings;
+    runPipeline(opt, in, out, warnings);
+    CHECK(out.str().rfind("2: ", 0) == 0);  // text report starts with the numbered line 2
+    CHECK(warnings.empty());
 }
 
 int main()
@@ -78,6 +127,8 @@ int main()
     testParser();
     testFilters();
     testAnalyzer();
+    testDiagnoser();
+    testGui();
     std::cout << (g_failed ? "SOME TESTS FAILED\n" : "All tests passed\n");
     return g_failed ? 1 : 0;
 }
