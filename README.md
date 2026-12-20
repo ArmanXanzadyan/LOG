@@ -5,6 +5,8 @@
 Ծրագիրը կարդում է log ֆայլ, ֆիլտրում է ըստ մակարդակի / regex-ի / ժամանակի, հաշվում վիճակագրություն
 և արդյունքը տալիս text, CSV կամ HTML տեսքով։
 
+Ներկայացումը (պաշտպանության սլայդներ)՝ [docs/presentation.html](docs/presentation.html).
+
 Մանրամասն նկարագրությունը և կիրառված design pattern-ները՝ [docs/index.html](docs/index.html).
 
 ## Build
