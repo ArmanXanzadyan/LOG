@@ -91,7 +91,7 @@ void TextReporter::summary(const ReportData& d, std::ostream& out) const
     if (d.diag.burstCount >= 2)
         out << "Peak: " << d.diag.burstCount << " errors in 10 min, " << d.diag.burstFrom << " -> " << d.diag.burstTo << "\n";
     if (!d.diag.aiText.empty())
-        out << "\n=== Claude AI ===\n" << d.diag.aiText << "\n";
+        out << "\n=== AI answer ===\n" << d.diag.aiText << "\n";
 }
 
 void CsvReporter::header(const ReportData&, std::ostream& out) const
@@ -194,7 +194,7 @@ void HtmlReporter::summary(const ReportData& d, std::ostream& out) const
         out << "<p>Պիկ. " << d.diag.burstCount << " error 10 րոպեում՝ " << d.diag.burstFrom.substr(11) << " → "
             << d.diag.burstTo.substr(11) << "</p>";
     if (!d.diag.aiText.empty())
-        out << "<h2>Claude AI</h2><div style=\"white-space:pre-wrap\">" << linkify(htmlEscape(d.diag.aiText)) << "</div>";
+        out << "<h2>AI պատասխան</h2><div style=\"white-space:pre-wrap\">" << linkify(htmlEscape(d.diag.aiText)) << "</div>";
     out << "</div></div>\n";
 
     // Right column: the whole log with numbered lines.

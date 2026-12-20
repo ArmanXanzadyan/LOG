@@ -171,7 +171,9 @@ std::string askAI(const std::string& provider, const std::vector<LogEntry>& entr
     {
         b << R"({"contents":[{"parts":[{"text":")" << jsonEscape(prompt) << "\"}]}]}";
         h << "x-goog-api-key: " << apiKey << "\n";
-        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        const char* model = std::getenv("GEMINI_MODEL");
+        url = std::string("https://generativelanguage.googleapis.com/v1beta/models/") +
+              (model ? model : "gemini-3.5-flash-lite") + ":generateContent";
     }
     else if (provider == "ollama")  // free local model, no key: https://ollama.com, "ollama pull llama3.2"
     {
