@@ -5,7 +5,7 @@
 Ծրագիրը կարդում է log ֆայլ, ֆիլտրում է ըստ մակարդակի / regex-ի / ժամանակի, հաշվում վիճակագրություն
 և արդյունքը տալիս text, CSV կամ HTML տեսքով։
 
-Ներկայացումը (պաշտպանության սլայդներ)՝ [docs/presentation.html](docs/presentation.html).
+Կուրսային աշխատանքը՝ [docs/Kursayin_LogAnalyzer_Arman_Xanzadyan.docx](docs/Kursayin_LogAnalyzer_Arman_Xanzadyan.docx), ներկայացումը՝ [docs/Presentation_LogAnalyzer_Arman_Xanzadyan.pdf](docs/Presentation_LogAnalyzer_Arman_Xanzadyan.pdf).
 
 Մանրամասն նկարագրությունը և կիրառված design pattern-ները՝ [docs/index.html](docs/index.html).
 
